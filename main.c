@@ -5,6 +5,7 @@
 #include "linked_list.h"
 #include "bst_index.h"
 #include "stockage.h"
+#include "benchmark.h"  // <--- 1. AJOUT IMPORTANT
 
 // Helper pour lire proprement une chaine
 void read_string(char* buffer, int size) {
@@ -21,21 +22,24 @@ int main() {
 
     // Chargement automatique au démarrage
     load_data(filename, &listHead, &indexRoot);
-
+    // menu
     do {
-        printf("\nCHOISISSEZ POUR FAIRE LA GESTION DES ETUDIANTS \n");
+        printf("\nGESTION ETUDIANTS (List + Index BST)\n");
         printf("1. Ajouter un etudiant\n");
-        printf("2. Rechercher par ID (via Index)\n");
+        printf("2. Rechercher par ID (via Index BST)\n");
         printf("3. Afficher tout (Ordre insertion - via Liste)\n");
-        printf("4. Afficher trie par ID (via Index)\n");
+        printf("4. Afficher trie par ID (via Index BST)\n");
         printf("5. Sauvegarder et Quitter\n");
+        printf("6. PERFORMANCE TEST (Benchmark)\n");
         printf("Choix: ");
         scanf("%d", &choice);
-        getchar(); // getter pour la chaine de char 
+        getchar(); 
 
         if (choice == 1) {
             Student s;
             printf("ID: "); scanf("%d", &s.id); getchar();
+            
+            // Vérification unicité via l'index avant insertion
             if (search_by_id(indexRoot, s.id) != NULL) {
                 printf("Erreur: ID %d existe deja!\n", s.id);
                 continue;
@@ -43,7 +47,9 @@ int main() {
 
             printf("Nom: "); read_string(s.name, 50);
             printf("Filiere: "); read_string(s.filliere, 50);
-            printf("Moyenne: "); scanf("%f", &s.moyenne);
+            
+            // Attention: verifie si dans models.h c'est 'average' ou 'moyenne'
+            printf("Moyenne: "); scanf("%f", &s.moyenne); 
 
             // stockage phy
             ListNode* nodePtr = add_student_to_list(&listHead, s);
@@ -58,11 +64,11 @@ int main() {
             printf("Entrez ID a chercher: ");
             scanf("%d", &searchId);
             
-            // recherche par bst ( o(logn))
+            // recherche par bst (complexité O(log n))
             ListNode* result = search_by_id(indexRoot, searchId);
             
             if (result != NULL) {
-                // ptr directe vers la liste 
+                // Accès direct à la donnée via le pointeur stocké dans l'arbre
                 printf("TROUVE -> Nom: %s, Filliere: %s, Moy: %.2f\n", 
                        result->data.name, result->data.filliere, result->data.moyenne);
             } else {
@@ -71,15 +77,19 @@ int main() {
 
         } else if (choice == 3) {
             display_list_insertion_order(listHead);
+
         } else if (choice == 4) {
             printf("\nListe Triee par ID (via Index BST)\n");
             display_sorted_index(indexRoot);
+
         } else if (choice == 5) {
             save_data(filename, listHead);
-            // Nettoyage mémoire
             free_list(listHead);
             free_bst(indexRoot);
-            printf("Au revoir!\n");
+            printf("Donnees sauvegardees. Au revoir!\n");
+            
+        } else if (choice == 6) { 
+            run_benchmark(&listHead, &indexRoot);
         }
 
     } while (choice != 5);

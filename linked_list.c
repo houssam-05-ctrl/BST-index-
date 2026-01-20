@@ -11,7 +11,7 @@ ListNode* add_student_to_list(ListNode** head, Student s) {
     }
     newNode->data = s;
     
-    // Insertion en tête (O(1)) - le plus rapide
+    // en tete O(1) : la plus rapide 
     newNode->next = *head;
     *head = newNode;
     
@@ -37,4 +37,15 @@ void free_list(ListNode* head) {
         head = head->next;
         free(tmp);
     }
+}
+// pour benchmarking 
+ListNode* search_list_linear(ListNode* head, int id) {
+    ListNode* current = head;
+    while (current != NULL) {
+        if (current->data.id == id) {
+            return current; // Trouvé !
+        }
+        current = current->next;
+    }
+    return NULL; // Pas trouvé
 }
